@@ -1,6 +1,7 @@
 using VarianceComponentsHDFE
 using Test
 
+include("test_pruning.jl")
 
 
 #run_full_test = get(ENV, "VCHDFE_FULL_TEST", "1") == "1" ? true : false
