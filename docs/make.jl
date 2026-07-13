@@ -15,6 +15,7 @@ makedocs(;
         "Home" => "index.md"
         "Executable" => "Executable.md"
         "Package" => "Package.md"
+        "KSS pruning" => "Pruning.md"
     ],
 )
 

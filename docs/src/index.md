@@ -10,6 +10,6 @@ Please report any bug or problem [here](https://github.com/HighDimensionalEconLa
 # Contents
 
 ```@contents
-Pages = ["Executable.md", "Package.md"]
+Pages = ["Executable.md", "Package.md", "Pruning.md"]
 Depth = 3
 ```

@@ -23,6 +23,10 @@ Depth = 3
 
 ## Main Function 
 
+See [KSS leave-one-worker-out pruning](Pruning.md) for the sample-construction
+algorithm and its distinction from the subsequent match- or observation-level
+bias correction.
+
 
 ```@docs
     leave_out_KSS(y,first_id,second_id;controls, do_lincom , Z_lincom , lincom_labels , settings)       
@@ -89,5 +93,4 @@ region[findall(region.==-1)].=0
 
 
 ```
-
 
