@@ -96,7 +96,6 @@ end
 
 ## Methods and Types Definitions
 
-
 #1) Finds AKM largest connected set
 """
 $(SIGNATURES)
@@ -110,54 +109,7 @@ Returns a tuple of observation belonging to the largest connected set with the c
 * `settings`: settings based on data type `VCHDFESettings`. Please see the reference provided below.
 """
 function find_connected_set(y, first_idvar, second_idvar, settings)
-
-    #Observation identifier to join later the FE
-    obs_id = collect(1:size(y,1))
-
-    seconds = unique(sort(second_idvar))
-    second_id = indexin(second_idvar, seconds)
-
-    firsts = unique(sort(first_idvar))
-    first_id = indexin(first_idvar, firsts)
-
-    #Save ids just in case
-    second_id_old=second_idvar;
-    first_id_old=first_idvar;
-
-    n_seconds=length(seconds)
-    n_firsts=length(firsts)
-    second_id=second_id.+n_firsts
-
-    graph_size=length(seconds)+length(firsts)
-    G=Graph(graph_size)
-    for i in 1:size(y,1)
-        add_edge!(G, second_id[i], first_id[i])
-    end
-
-    cs=connected_components(G)
-    #(settings.print_level > 1) && println("Largest connected set has been found")
-    pos = indexin(  [  maximum(size.(cs,1))] , size.(cs,1) )[1]
-    lcs=cs[pos]
-
-    connected_seconds=lcs[lcs.>n_firsts]
-
-    sel=findall(in(connected_seconds),second_id)
-
-    obs_id = [obs_id[x] for x in sel ]
-    yvec = [y[x] for x in sel ]
-    second_id = [second_idvar[x] for x in sel ]
-    first_id = [first_idvar[x] for x in sel ]
-
-    #Relabel seconds
-    seconds = unique(sort(second_id))
-    second_id = indexin(second_id, seconds)
-
-    #Relabel firsts
-    first_ids = unique(sort(first_id))
-    first_id = indexin(first_id, first_ids)
-
-    return (obs_id = obs_id , y = yvec , first_id = first_id, second_id = second_id )
-
+    return _official_find_connected_set(y, first_idvar, second_idvar, settings)
 end
 
 #2) Pruning and finding Leave-Out Largest connected set
@@ -174,88 +126,13 @@ This function prunes the dataset from articulation points. If the first identifi
 * `settings`: settings based on data type `VCHDFESettings`. Please see the reference provided below.
 """
 function prunning_connected_set(yvec, first_idvar, second_idvar, obs_id, settings)
-
-    seconds = unique(sort(second_idvar))
-    second_id = indexin(second_idvar, seconds)
-    firsts = unique(sort(first_idvar))
-    first_id = indexin(first_idvar, firsts)
-
-    nbadfirsts=1
-    while nbadfirsts>0
-
-        n_seconds=length(seconds)
-        n_firsts=length(firsts)
-        second_id=second_id.+n_firsts
-
-        graph_size=n_firsts + n_seconds
-        lcs_graph=Graph(graph_size)
-            for i in 1:size(yvec,1)
-                add_edge!(lcs_graph, second_id[i], first_id[i])
-            end
-
-        #get articulation vertex
-        artic_vertex = articulation(lcs_graph)
-
-        sel=findall(x->x==nothing, indexin(first_id,artic_vertex))
-
-        bad_firsts = artic_vertex[artic_vertex.<=n_firsts]
-        nbadfirsts = size(bad_firsts,1)
-
-        settings.print_level > 1 && println("Number of $(settings.first_id_display_small) that are articulation points: ", nbadfirsts)
-
-        #Restrict the sample
-        yvec = [yvec[x] for x in sel ]
-        second_id = [second_id[x] for x in sel ]
-        first_id = [first_id[x] for x in sel ]
-        obs_id = [obs_id[x] for x in sel ]
-
-        #Relabel seconds
-        seconds = unique(sort(second_id))
-        second_id = indexin(second_id, seconds)
-
-        #Relabel firsts
-        first_ids = unique(sort(first_id))
-        first_id = indexin(first_id, first_ids)
-
-        n_firsts=maximum(first_id)
-        n_seconds=maximum(second_id);
-
-        second_id = second_id .+ n_firsts
-
-        #Constructing new Graph
-        G=Graph(n_firsts+n_seconds)
-        Nprimeprime = size(sel,1)
-        for i in 1:Nprimeprime
-            add_edge!(G, second_id[i], first_id[i])
-        end
-
-        #Find Largest Connected Set (LCS)
-        cs=connected_components(G)
-
-        pos = indexin(  [  maximum(size.(cs,1))] , size.(cs,1) )[1]
-        lcs=cs[pos]
-
-        connected_seconds=lcs[lcs.>n_firsts]
-
-
-        sel=findall(in(connected_seconds),second_id)
-
-        obs_id = [obs_id[x] for x in sel ]
-        yvec = [yvec[x] for x in sel ]
-        second_id = [second_id[x] for x in sel ]
-        first_id = [first_id[x] for x in sel ]
-
-        #Relabel seconds
-        seconds = unique(sort(second_id))
-        second_id = indexin(second_id, seconds)
-
-        #Relabel firsts
-        first_ids = unique(sort(first_id))
-        first_id = indexin(first_id, first_ids)
-
-    end
-
-    return (obs_id = obs_id , y = yvec , first_id = first_id, second_id = second_id )
+    return _official_prunning_connected_set(
+        yvec,
+        first_idvar,
+        second_idvar,
+        obs_id,
+        settings,
+    )
 end
 
 #3) Drops Single Observations

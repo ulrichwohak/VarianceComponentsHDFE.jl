@@ -11,6 +11,7 @@ using ArgParse
 using FixedEffects
 
 #include("init.jl")
+include("kss_pruning.jl")
 include("leave_out_correction.jl")
 include("parameters_settings.jl")
 include("laplacians/Laplacians.jl")
